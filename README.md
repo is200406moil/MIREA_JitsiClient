@@ -93,9 +93,9 @@ Ready packages of the latest version are in [packages](packages), one folder per
 
 | Package | For |
 |---|---|
-| [`aurora-5.2/ru.mirea.JitsiClient-0.1-166.aarch64.rpm`](packages/aurora-5.2/ru.mirea.JitsiClient-0.1-166.aarch64.rpm) | Aurora OS 5.2, 64-bit devices |
-| [`aurora-5.2/ru.mirea.JitsiClient-0.1-166.armv7hl.rpm`](packages/aurora-5.2/ru.mirea.JitsiClient-0.1-166.armv7hl.rpm) | Aurora OS 5.2, 32-bit devices |
-| [`aurora-5.2/ru.mirea.JitsiClient-0.1-166.x86_64.rpm`](packages/aurora-5.2/ru.mirea.JitsiClient-0.1-166.x86_64.rpm) | Aurora OS 5.2 emulator |
+| [`aurora-5.2/ru.mirea.JitsiClient-0.1-167.aarch64.rpm`](packages/aurora-5.2/ru.mirea.JitsiClient-0.1-167.aarch64.rpm) | Aurora OS 5.2, 64-bit devices |
+| [`aurora-5.2/ru.mirea.JitsiClient-0.1-167.armv7hl.rpm`](packages/aurora-5.2/ru.mirea.JitsiClient-0.1-167.armv7hl.rpm) | Aurora OS 5.2, 32-bit devices |
+| [`aurora-5.2/ru.mirea.JitsiClient-0.1-167.x86_64.rpm`](packages/aurora-5.2/ru.mirea.JitsiClient-0.1-167.x86_64.rpm) | Aurora OS 5.2 emulator |
 | [`aurora-5.1/ru.mirea.JitsiClient-0.1-166.aarch64.rpm`](packages/aurora-5.1/ru.mirea.JitsiClient-0.1-166.aarch64.rpm) | Aurora OS 5.1, 64-bit devices |
 | [`aurora-5.1/ru.mirea.JitsiClient-0.1-166.armv7hl.rpm`](packages/aurora-5.1/ru.mirea.JitsiClient-0.1-166.armv7hl.rpm) | Aurora OS 5.1, 32-bit devices |
 | [`aurora-5.1/ru.mirea.JitsiClient-0.1-166.x86_64.rpm`](packages/aurora-5.1/ru.mirea.JitsiClient-0.1-166.x86_64.rpm) | Aurora OS 5.1 emulator |
