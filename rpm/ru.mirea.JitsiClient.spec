@@ -1,7 +1,7 @@
 Name:       ru.mirea.JitsiClient
 Summary:    Клиент видеоконференций Jitsi Meet для Авроры
 Version:    0.1
-Release:    166
+Release:    167
 License:    BSD-3-Clause
 URL:        https://auroraos.ru
 Source0:    %{name}-%{version}.tar.bz2
@@ -89,6 +89,10 @@ done
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
 
 %changelog
+* Mon Dec 07 2026 Ghiyosidinov Ismoilkhuja <is200406moil@gmail.com> 0.1-167
+- Restore the Audio permission: without it Aurora OS 5.2 plays no sound from the meeting
+- Build the packages with Aurora Platform SDK on GitHub Actions
+
 * Mon Nov 23 2026 Ghiyosidinov Ismoilkhuja <is200406moil@gmail.com> 0.1-166
 - Stop the received video in the audio-only mode (the bridge kept sending the video on the stage)
 

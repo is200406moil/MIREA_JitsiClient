@@ -1,0 +1,61 @@
+# Builds, signs and validates the packages with Aurora Platform SDK, without
+# a local SDK. The packages are the run's artifacts (Actions → run → Artifacts).
+name: Build packages
+
+on:
+  push:
+    branches: [main]
+    paths: [src/**, qml/**, webview/**, rpm/**, emulator/**, icons/**, '*.pro', '*.desktop', .github/workflows/build.yml]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [aarch64, armv7hl, x86_64]
+    env:
+      PSDK_VERSION: 5.2.1.200
+      PSDK_URL: https://sdk-repo.omprussia.ru/sdk/installers/5.2.1/5.2.1.200-release/AuroraPSDK
+      KEYS_URL: https://developer.auroraos.ru/content-images/dev-documentation
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: Install Platform SDK
+        run: |
+          PSDK_DIR=$HOME/AuroraPlatformSDK/sdks/aurora_psdk
+          mkdir -p "$PSDK_DIR"
+          curl -fsSL "$PSDK_URL/Aurora_OS-$PSDK_VERSION-Aurora_Platform_SDK_Chroot-x86_64.tar.bz2" \
+            | sudo tar --numeric-owner -p -xj -C "$PSDK_DIR"
+          echo "PSDK=$PSDK_DIR/sdk-chroot" >> "$GITHUB_ENV"
+          "$PSDK_DIR/sdk-chroot" sdk-assistant --non-interactive tooling create AuroraOS-$PSDK_VERSION \
+            "$PSDK_URL/Aurora_OS-$PSDK_VERSION-Aurora_SDK_Tooling-x86_64.tar.7z"
+          "$PSDK_DIR/sdk-chroot" sdk-assistant --non-interactive target create AuroraOS-$PSDK_VERSION-${{ matrix.arch }} \
+            "$PSDK_URL/Aurora_OS-$PSDK_VERSION-Aurora_SDK_Target-${{ matrix.arch }}.tar.7z"
+
+      - name: Build
+        run: $PSDK mb2 --target AuroraOS-$PSDK_VERSION-${{ matrix.arch }} build
+
+      # The public development key (Regular profile): the packages install
+      # on devices in developer mode.
+      - name: Sign
+        run: |
+          curl -fsSLO "$KEYS_URL/regular_key.pem"
+          curl -fsSLO "$KEYS_URL/regular_cert.pem"
+          for rpm in RPMS/*.rpm; do
+            $PSDK rpmsign-external sign --key regular_key.pem --cert regular_cert.pem "$rpm"
+            $PSDK rpmsign-external verify "$rpm"
+          done
+
+      - name: Validate
+        continue-on-error: true
+        run: $PSDK mb2 --target AuroraOS-$PSDK_VERSION-${{ matrix.arch }} check RPMS/*.rpm
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-${{ env.PSDK_VERSION }}-${{ matrix.arch }}
+          path: RPMS/*.rpm

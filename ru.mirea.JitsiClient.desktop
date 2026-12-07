@@ -11,7 +11,7 @@ X-Maemo-Object-Path=/ru/mirea/JitsiClient
 X-Maemo-Method=ru.mirea.JitsiClient.openFile
 
 [X-Application]
-Permissions=Camera;Internet;Microphone;WebView;DeviceInfo;ScreenCapture;Downloads;UserDirs
+Permissions=Audio;Camera;Internet;Microphone;WebView;DeviceInfo;ScreenCapture;Downloads;UserDirs
 OrganizationName=ru.mirea
 ApplicationName=JitsiClient
 ExecDBus=/usr/bin/ru.mirea.JitsiClient
