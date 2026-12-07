@@ -18,7 +18,6 @@ jobs:
     env:
       PSDK_VERSION: 5.2.1.200
       PSDK_URL: https://sdk-repo.omprussia.ru/sdk/installers/5.2.1/5.2.1.200-release/AuroraPSDK
-      KEYS_URL: https://developer.auroraos.ru/content-images/dev-documentation
     steps:
       - uses: actions/checkout@v4
 
@@ -42,10 +41,16 @@ jobs:
 
       # The public development key (Regular profile): the packages install
       # on devices in developer mode.
+      # The download page refuses scripts (403), so the key shipped inside the
+      # SDK is used.
       - name: Sign
         run: |
-          curl -fsSLO "$KEYS_URL/regular_key.pem"
-          curl -fsSLO "$KEYS_URL/regular_cert.pem"
+          KEY=$(sudo find "$HOME/AuroraPlatformSDK" -name regular_key.pem -print -quit)
+          CERT=$(sudo find "$HOME/AuroraPlatformSDK" -name regular_cert.pem -print -quit)
+          echo "key: $KEY cert: $CERT"
+          sudo find "$HOME/AuroraPlatformSDK" -name '*.pem' -path '*sign*' | head -20
+          [ -n "$KEY" ] && [ -n "$CERT" ]
+          sudo cp "$KEY" regular_key.pem; sudo cp "$CERT" regular_cert.pem; sudo chown $USER regular_*.pem
           for rpm in RPMS/*.rpm; do
             $PSDK rpmsign-external sign --key regular_key.pem --cert regular_cert.pem "$rpm"
             $PSDK rpmsign-external verify "$rpm"
@@ -56,6 +61,7 @@ jobs:
         run: $PSDK mb2 --target AuroraOS-$PSDK_VERSION-${{ matrix.arch }} check RPMS/*.rpm
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: aurora-${{ env.PSDK_VERSION }}-${{ matrix.arch }}
           path: RPMS/*.rpm
