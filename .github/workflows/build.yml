@@ -67,3 +67,31 @@ jobs:
         with:
           name: aurora-${{ env.PSDK_VERSION }}-${{ matrix.arch }}
           path: RPMS/*.rpm
+
+  # The signed packages go to packages/aurora-5.2 of the repository, where
+  # they download directly (artifacts need a sign-in and come zipped). A push
+  # made with GITHUB_TOKEN starts no new run.
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: new
+          merge-multiple: true
+      - name: Commit the packages
+        run: |
+          ls new/*.rpm
+          git rm -q --ignore-unmatch packages/aurora-5.2/*.rpm
+          mkdir -p packages/aurora-5.2
+          cp new/*.rpm packages/aurora-5.2/
+          RELEASE=$(ls new/*.rpm | head -1 | sed -E 's/.*-0\.1-([0-9]+)\..*/\1/')
+          sed -i -E "s#(aurora-5\.2/ru\.mirea\.JitsiClient-0\.1-)[0-9]+#\1$RELEASE#g" README.md README.ru.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/aurora-5.2 README.md README.ru.md
+          git commit -m "Aurora OS 5.2 packages of build $RELEASE (GitHub Actions)" || exit 0
+          git push
